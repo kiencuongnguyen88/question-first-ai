@@ -59,6 +59,26 @@ This repository contains a protocol and its audit contract. It does not include 
 
 The protocol was extracted from the DIAMOND OS Dual Lens + Compile Fit lineage but is designed to stand alone without the DIAMOND OS runtime.
 
+
+## Use as an Agent Skill
+
+The repository includes an installable Agent Skill at
+[`skills/question-first-ai/SKILL.md`](skills/question-first-ai/SKILL.md).
+
+Preview before installing:
+
+```bash
+gh skill preview kiencuongnguyen88/question-first-ai question-first-ai
+```
+
+Install for the default project-scoped GitHub Copilot host:
+
+```bash
+gh skill install kiencuongnguyen88/question-first-ai question-first-ai
+```
+
+Use `--agent` and `--scope` to target other supported hosts or user scope. Agent Skills and `gh skill` are currently preview features, so inspect the skill before installation.
+
 ## Validate
 
 The validator uses only the Python standard library:
@@ -71,7 +91,7 @@ The GitHub Actions workflow runs the same command.
 
 ## Status
 
-`v0.1.1` is the initial published public protocol version in this repository. Publication and validator results do not prove that any model reliably follows the protocol.
+`v0.1.1` is the initial published public protocol version in this repository. The repository also exposes an installable Agent Skill adapter. Publication and validator results do not prove that any model reliably follows the protocol.
 
 ## License
 

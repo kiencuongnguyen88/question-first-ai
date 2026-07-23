@@ -14,6 +14,7 @@ METRIC = ROOT / "protocol" / "FIVE_METRIC_CONTRACT_v0_1_1.md"
 README = ROOT / "README.md"
 LICENSE = ROOT / "LICENSE"
 WORKFLOW = ROOT / ".github" / "workflows" / "validate.yml"
+SKILL = ROOT / "skills" / "question-first-ai" / "SKILL.md"
 
 EXPECTED_FILES = {
     ".github/workflows/validate.yml",
@@ -22,6 +23,7 @@ EXPECTED_FILES = {
     "protocol/FIVE_METRIC_CONTRACT_v0_1_1.md",
     "protocol/QUESTION_FIRST_AI_DUAL_LENS_COMPILE_FIT_v0_1_1.md",
     "tests/validate_protocol.py",
+    "skills/question-first-ai/SKILL.md",
 }
 
 checks: list[dict[str, object]] = []
@@ -51,6 +53,7 @@ metric = read(METRIC)
 readme = read(README)
 license_text = read(LICENSE)
 workflow = read(WORKFLOW)
+skill = read(SKILL)
 
 required_protocol = [
     "Question Read",
@@ -133,6 +136,90 @@ check("license_warranty_disclaimer", "THE SOFTWARE IS PROVIDED \"AS IS\"" in lic
 check("workflow_read_only_permissions", "permissions:\n  contents: read" in workflow)
 check("workflow_runs_same_validator", "python -S tests/validate_protocol.py" in workflow)
 check("workflow_no_write_action", "contents: write" not in workflow and "pull-requests: write" not in workflow)
+
+
+# Agent Skill adapter checks.
+frontmatter_match = re.match(r"\A---\n(.*?)\n---\n", skill, re.DOTALL)
+check("skill_frontmatter_present", frontmatter_match is not None)
+frontmatter = frontmatter_match.group(1) if frontmatter_match else ""
+
+name_match = re.search(r"^name:\s*([a-z0-9-]+)\s*$", frontmatter, re.MULTILINE)
+description_match = re.search(
+    r"^description:\s*>-\s*\n(?P<body>(?:^[ \t]+.*\n?)+)",
+    frontmatter,
+    re.MULTILINE,
+)
+license_match = re.search(r"^license:\s*(.+?)\s*$", frontmatter, re.MULTILINE)
+
+skill_name = name_match.group(1) if name_match else ""
+description = ""
+if description_match:
+    description = " ".join(
+        line.strip() for line in description_match.group("body").splitlines()
+    ).strip()
+
+check("skill_name_present", bool(skill_name))
+check("skill_name_matches_directory", skill_name == SKILL.parent.name)
+check("skill_name_format", re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", skill_name or "") is not None)
+check("skill_name_length", 1 <= len(skill_name) <= 64)
+check("skill_description_present", bool(description))
+check("skill_description_length", 1 <= len(description) <= 1024, f"length={len(description)}")
+for phrase in [
+    "Use this skill",
+    "preserve the user's exact question",
+    "resist agreement bias",
+    "strongest material counterforce",
+    "Do not trigger",
+]:
+    check(f"skill_description_required:{phrase}", phrase in description)
+check("skill_license_MIT", bool(license_match and license_match.group(1).strip() == "MIT"))
+for metadata_line in [
+    'author: "kiencuongnguyen88"',
+    'version: "0.1.1"',
+    'source-repository: "kiencuongnguyen88/question-first-ai"',
+    'source-protocol: "Question-First AI Dual Lens + Compile Fit v0.1.1"',
+]:
+    check(f"skill_metadata_required:{metadata_line}", metadata_line in frontmatter)
+
+skill_body = skill[frontmatter_match.end():] if frontmatter_match else ""
+check("skill_body_under_500_lines", len(skill_body.splitlines()) < 500)
+for phrase in [
+    "Treat the user's stated question and explicit constraints as primary.",
+    "likely desired outcome as a hypothesis, not a fact",
+    "Hold the evidence constant and reverse the user's stated conclusion",
+    "Primary Value / Fit Lens",
+    "Strongest Material Counterforce / Failure Lens",
+    "give weak and strong evidence equal weight",
+    "Do not escape into neutral synthesis",
+    "Return the smallest answer that preserves decision force",
+    "Do not expose private chain-of-thought",
+    "AUTOMATIC_DEBATE",
+]:
+    check(f"skill_body_required:{phrase}", phrase in skill_body)
+
+for forbidden in [
+    "source_apply: true",
+    "DB_write: true",
+    "production_ready: true",
+    "allowed-tools:",
+]:
+    check(f"skill_forbidden_absent:{forbidden}", forbidden not in skill)
+
+for internal_term in ["DRC16", "DRC17", "RLDB", "LBS", "BAR boundary", "BFL"]:
+    check(f"skill_internal_runtime_term_absent:{internal_term}", internal_term not in skill)
+
+check(
+    "readme_skill_link",
+    "skills/question-first-ai/SKILL.md" in readme and SKILL.exists(),
+)
+check(
+    "readme_skill_preview_command",
+    "gh skill preview kiencuongnguyen88/question-first-ai question-first-ai" in readme,
+)
+check(
+    "readme_skill_install_command",
+    "gh skill install kiencuongnguyen88/question-first-ai question-first-ai" in readme,
+)
 
 passed = sum(1 for row in checks if row["pass"])
 failed = [row for row in checks if not row["pass"]]
