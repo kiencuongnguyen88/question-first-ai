@@ -67,11 +67,11 @@ The validator uses only the Python standard library:
 python -S tests/validate_protocol.py
 ```
 
-The proposed GitHub Actions workflow runs the same command.
+The GitHub Actions workflow runs the same command.
 
 ## Status
 
-`v0.1.1` is a peer-audited public repository candidate. Repository creation, commit, push, release, and publication are not implied by this candidate.
+`v0.1.1` is the initial published public protocol version in this repository. Publication and validator results do not prove that any model reliably follows the protocol.
 
 ## License
 

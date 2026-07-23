@@ -4,14 +4,11 @@
 fit_id: QUESTION_FIRST_AI_DUAL_LENS_COMPILE_FIT_v0_1_1_FIT
 predecessor_fit_id: QUESTION_FIRST_AI_DUAL_LENS_COMPILE_FIT_v0_1_FIT
 repair_scope: two_exact_peer_audit_minor_repairs
-state: public_protocol_candidate
+state: published_public_protocol
+publication_status: published_public_protocol_v0_1_1
 source_lineage: DIAMOND_OS_Dual_Lens_and_Compile_Fit
 model_dependency: none
 runtime_dependency: none
-repo_created: false
-commit: false
-push: false
-publish: false
 source_apply: false
 ```
 
@@ -209,14 +206,11 @@ excluded_from_v0_1:
 
 ## 6. Acceptance boundary
 
-This candidate is accepted only as a public protocol candidate. It does not prove that GPT, Claude, Gemini, or another model reliably follows it.
+This protocol is published as v0.1.1. Publication validates the repository artifact and its declared boundaries; it does not prove that GPT, Claude, Gemini, or another model reliably follows the protocol.
 
 ```yaml
+publication_status: published_public_protocol_v0_1_1
 source_apply: false
-repo_created: false
-commit: false
-push: false
-publish: false
 model_eval_completed: false
 production_ready: false
 ```
